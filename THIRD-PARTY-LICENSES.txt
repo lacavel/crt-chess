@@ -1,0 +1,38 @@
+================================================================================
+THIRD-PARTY LICENSES
+================================================================================
+
+This project, Copyright (c) 2026 lacavedeharol, is distributed under the MIT
+License (see the LICENSE file).
+
+It bundles the third-party component listed below. The component remains the
+property of its respective authors and is governed by its own license,
+reproduced or referenced here. Nothing in this file alters the license terms of
+that component.
+
+Note on chess engines: this project can play against external UCI engines such
+as Stockfish, but it does NOT bundle or distribute any engine binary. Engines
+are installed separately (via the optional components of the setup, or manually
+by the user) into a per-user data directory, and each engine's own license is
+provided alongside its binary in that location. They are therefore not covered
+by this file.
+
+--------------------------------------------------------------------------------
+Sixtyfour
+--------------------------------------------------------------------------------
+
+  Component:        Sixtyfour (TrueType font)
+  Copyright:        Copyright 2021 The Sixtyfour Project Authors
+                    (https://github.com/jenskutilek/homecomputer-fonts)
+  License:          SIL Open Font License, Version 1.1 (OFL-1.1)
+  Project homepage: https://github.com/jenskutilek/homecomputer-fonts
+
+  Bundled files (under the fonts/Sixtyfour/ resources folder):
+    - Sixtyfour-Regular-VariableFont_BLED,SCAN.ttf    (the font binary)
+    - OFL.txt                                         (the full SIL Open Font License 1.1 text)
+
+  Reserved Font Name: "Sixtyfour"
+
+================================================================================
+End of third-party notices.
+================================================================================

@@ -79,7 +79,7 @@ Or run the generated JAR from the `target` directory:
 java -jar target/crt-chess-1.1.0.jar
 ```
 
-> **Note:** Building from source does not include the bundled UCI engines. To use the Stockfish or Berserk opponents in a source build, place their executables in an `engines/` folder next to the JAR (or use the released installer).
+> **Note:** Building from source does not include the bundled UCI engines. To use the Stockfish or Berserk opponents in a source build, place their executables in an `engines/` folder one level above the JAR, i.e. the project root when running the JAR from `target/` (or use the released installer).
 
 ## Controls
 

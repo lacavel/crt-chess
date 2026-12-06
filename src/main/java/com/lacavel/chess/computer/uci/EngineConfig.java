@@ -44,7 +44,7 @@ record EngineConfig(
 
   /**
    * Configuration for the Stockfish engine. The binary is expected at {@code
-   * <appDir>/engines/stockfish-18/<binary>}.
+   * <installDir>/engines/stockfish-18/<binary>}.
    *
    * @param moveTimeMs think time per move in milliseconds
    * @return the Stockfish engine configuration
@@ -61,7 +61,7 @@ record EngineConfig(
 
   /**
    * Configuration for the Berserk engine. The binary is expected at {@code
-   * <appDir>/engines/berserk-14/<binary>}.
+   * <installDir>/engines/berserk-14/<binary>}.
    *
    * <p>Berserk has no skill-limiting UCI option here (it plays full strength, bounded only by think
    * time), so {@code skillOptionName} is {@code null}. The installer is responsible for placing the

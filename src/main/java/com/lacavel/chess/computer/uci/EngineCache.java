@@ -13,15 +13,21 @@ import java.nio.file.Path;
  * answers "where would engine X be?" and "is it actually there?", so the UI can offer only the
  * opponents that are installed.
  *
- * <p>Layout, where {@code <appDir>} is the directory containing the running JAR:
+ * <p>Install layout:
  *
  * <pre>
- *   &lt;appDir&gt;/engines/&lt;engineId&gt;/&lt;binaryFileName&gt;
+ *   &lt;installDir&gt;/
+ *     crt-chess.exe        (launcher)
+ *     app/crt-chess.jar
+ *     runtime/
+ *     engines/&lt;engineId&gt;/&lt;binaryFileName&gt;   (optional component)
  * </pre>
  *
- * <p>Because the location is derived from the JAR itself, it works wherever the application is
- * installed (e.g. {@code %LOCALAPPDATA%\Programs\crt-chess} on Windows), and also for source
- * builds with an {@code engines/} folder placed next to the built JAR.
+ * <p>{@code <installDir>} is the parent of the directory containing the running JAR, so the
+ * engines sit beside the launcher rather than inside {@code app/}. Because the location is derived
+ * from the JAR itself, it works wherever the application is installed (e.g. {@code
+ * %LOCALAPPDATA%\Programs\crt-chess} on Windows). For a source build whose JAR is in {@code
+ * target/}, this resolves to {@code engines/} in the project root.
  */
 final class EngineCache {
 
@@ -38,7 +44,7 @@ final class EngineCache {
    * @return the absolute path the binary should live at
    */
   static Path binaryPath(String engineId, String binaryFileName) {
-    return appDir().resolve(ENGINES_SUBDIR).resolve(engineId).resolve(binaryFileName);
+    return installDir().resolve(ENGINES_SUBDIR).resolve(engineId).resolve(binaryFileName);
   }
 
   /**
@@ -53,21 +59,27 @@ final class EngineCache {
   }
 
   /**
-   * Resolves the application directory: the directory containing the running JAR. When running
-   * from exploded classes (e.g. from an IDE or {@code mvn exec:java}), this is the classes
-   * directory itself. Falls back to the working directory if the location cannot be determined.
+   * Resolves the install directory: the parent of the directory containing the running JAR. Falls
+   * back to the working directory if the location cannot be determined.
    */
-  private static Path appDir() {
+  private static Path installDir() {
+    Path jarDir = jarDir();
+    if (jarDir != null && jarDir.getParent() != null) return jarDir.getParent();
+    return Path.of("").toAbsolutePath();
+  }
+
+  /**
+   * Resolves the directory containing the running JAR, or the classes directory itself when
+   * running from exploded classes. Returns {@code null} if it cannot be determined.
+   */
+  private static Path jarDir() {
     try {
       var codeSource = EngineCache.class.getProtectionDomain().getCodeSource();
-      if (codeSource != null) {
-        Path location = Path.of(codeSource.getLocation().toURI()).toAbsolutePath();
-        Path dir = Files.isDirectory(location) ? location : location.getParent();
-        if (dir != null) return dir;
-      }
+      if (codeSource == null) return null;
+      Path location = Path.of(codeSource.getLocation().toURI()).toAbsolutePath();
+      return Files.isDirectory(location) ? location : location.getParent();
     } catch (URISyntaxException | SecurityException | IllegalArgumentException e) {
-      // Fall through to the working directory.
+      return null;
     }
-    return Path.of("").toAbsolutePath();
   }
 }

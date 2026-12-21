@@ -101,9 +101,9 @@ class GameRules {
    * @return the status of the game
    */
   GameStatus getGameStatus() {
-    if (hasLegalMoves(gameState.isWhiteToMove())) return GameStatus.IN_PROGRESS;
-
     if (isInsufficientMaterial()) return GameStatus.DRAW_INSUFFICIENT_MATERIAL;
+
+    if (hasLegalMoves(gameState.isWhiteToMove())) return GameStatus.IN_PROGRESS;
 
     return gameState.isWhiteToMove()
         ? (gameState.isWhiteKingInCheck() ? GameStatus.CHECKMATE_BLACK_WINS : GameStatus.STALEMATE)

@@ -503,7 +503,15 @@ public class GameState {
     if (piece.getPieceType() == ChessPiece.PieceType.PAWN && Math.abs(fromRank - toRank) == 2)
       context.setEnPassantTargetSquare(new Point(toFile, (fromRank + toRank) / 2));
 
+    if (piece.getPieceType() == ChessPiece.PieceType.PAWN && (toRank == 0 || toRank == 7)) {
+      ChessPiece queen =
+          new ChessPiece(piece.isWhite(), ChessPiece.PieceType.QUEEN, toFile, toRank);
+      queen.markAsMoved();
+      board.setPieceAt(toFile, toRank, queen);
+    }
+
     context.toggleTurn();
+    updateCheckStatus();
 
     return new MoveUndo(
         fromFile,

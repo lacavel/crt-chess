@@ -4,6 +4,7 @@ import com.lacavel.chess.computer.ChessAI;
 import com.lacavel.chess.core.ChessPiece;
 import com.lacavel.chess.core.state.GameState;
 import com.lacavel.chess.core.state.GameState.MoveResult;
+import com.lacavel.chess.core.state.MoveUndo;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
@@ -131,9 +132,8 @@ public class MinimaxAI implements ChessAI {
       ChessPiece movingPiece = gameState.getPieceAt(move.fromFile, move.fromRank);
       if (movingPiece == null) continue;
 
-      ChessPiece capturedPiece =
-          gameState.makeHypotheticalMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
-      gameState.toggleTurn();
+      ChessPiece capturedPiece = gameState.getPieceAt(move.toFile, move.toRank);
+      MoveUndo undo = gameState.makeMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
 
       boolean nextPlayerMaximizing = !this.isWhite;
 
@@ -147,9 +147,9 @@ public class MinimaxAI implements ChessAI {
 
       int score = this.isWhite ? evaluation : -evaluation;
 
-      gameState.toggleTurn();
-      gameState.undoHypotheticalMove(
-          move.fromFile, move.fromRank, move.toFile, move.toRank, movingPiece, capturedPiece);
+      gameState.unmakeMove(undo);
+
+      boolean isMateScore = Math.abs(score) > Integer.MAX_VALUE - 2000;
 
       /*
        * King move penalty.
@@ -160,7 +160,7 @@ public class MinimaxAI implements ChessAI {
        * Allow castling (king moves 2 squares) without penalty.
        *
        */
-      if (movingPiece.getPieceType() == ChessPiece.PieceType.KING && !isEndgame) {
+      if (!isMateScore && movingPiece.getPieceType() == ChessPiece.PieceType.KING && !isEndgame) {
         if (Math.abs(move.toFile - move.fromFile) != 2)
           score -= EvaluationConstants.KING_MOVE_PENALTY;
       }
@@ -173,7 +173,7 @@ public class MinimaxAI implements ChessAI {
        * a) it is capturing an enemy piece (tactical necessity).
        * b) the square it currently sits on is attacked by the opponent (saving it).
        */
-      if (lastMovedToFile == move.fromFile && lastMovedToRank == move.fromRank) {
+      if (!isMateScore && lastMovedToFile == move.fromFile && lastMovedToRank == move.fromRank) {
         boolean isCapture = capturedPiece != null;
         boolean squareUnderThreat =
             realGameState.isSquareUnderAttack(move.fromFile, move.fromRank, !this.isWhite);
@@ -181,7 +181,7 @@ public class MinimaxAI implements ChessAI {
       }
 
       /* Small random tiebreak so equal positions don't produce identical games. */
-      score += random.nextInt(6) - 3;
+      if (!isMateScore) score += random.nextInt(6) - 3;
 
       if (score > bestScore) {
         bestScore = score;
@@ -208,8 +208,10 @@ public class MinimaxAI implements ChessAI {
     List<AIMove> moves = getAllLegalMoves(gameState);
 
     if (moves.isEmpty()) {
-      if (gameState.isWhiteKingInCheck() || gameState.isBlackKingInCheck())
-        return isMaximizing ? Integer.MIN_VALUE + 1000 + depth : Integer.MAX_VALUE - 1000 - depth;
+      if (gameState.isCheck()) {
+        int ply = this.searchDepth - depth;
+        return isMaximizing ? Integer.MIN_VALUE + 1000 + ply : Integer.MAX_VALUE - 1000 - ply;
+      }
 
       return 0;
     }
@@ -222,15 +224,11 @@ public class MinimaxAI implements ChessAI {
         ChessPiece piece = gameState.getPieceAt(move.fromFile, move.fromRank);
         if (piece == null) continue;
 
-        ChessPiece captured =
-            gameState.makeHypotheticalMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
-        gameState.toggleTurn();
+        MoveUndo undo = gameState.makeMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
 
         int eval = minimax(gameState, depth - 1, alpha, beta, false);
 
-        gameState.toggleTurn();
-        gameState.undoHypotheticalMove(
-            move.fromFile, move.fromRank, move.toFile, move.toRank, piece, captured);
+        gameState.unmakeMove(undo);
 
         maxEval = Math.max(maxEval, eval);
         alpha = Math.max(alpha, eval);
@@ -244,15 +242,11 @@ public class MinimaxAI implements ChessAI {
         ChessPiece piece = gameState.getPieceAt(move.fromFile, move.fromRank);
         if (piece == null) continue;
 
-        ChessPiece captured =
-            gameState.makeHypotheticalMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
-        gameState.toggleTurn();
+        MoveUndo undo = gameState.makeMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
 
         int eval = minimax(gameState, depth - 1, alpha, beta, true);
 
-        gameState.toggleTurn();
-        gameState.undoHypotheticalMove(
-            move.fromFile, move.fromRank, move.toFile, move.toRank, piece, captured);
+        gameState.unmakeMove(undo);
 
         minEval = Math.min(minEval, eval);
         beta = Math.min(beta, eval);
@@ -290,15 +284,11 @@ public class MinimaxAI implements ChessAI {
         ChessPiece piece = gameState.getPieceAt(move.fromFile, move.fromRank);
         if (piece == null) continue;
 
-        ChessPiece captured =
-            gameState.makeHypotheticalMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
-        gameState.toggleTurn();
+        MoveUndo undo = gameState.makeMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
 
         int score = quiescenceSearch(gameState, alpha, beta, false);
 
-        gameState.toggleTurn();
-        gameState.undoHypotheticalMove(
-            move.fromFile, move.fromRank, move.toFile, move.toRank, piece, captured);
+        gameState.unmakeMove(undo);
 
         if (score >= beta) return beta;
         if (score > alpha) alpha = score;
@@ -309,15 +299,11 @@ public class MinimaxAI implements ChessAI {
         ChessPiece piece = gameState.getPieceAt(move.fromFile, move.fromRank);
         if (piece == null) continue;
 
-        ChessPiece captured =
-            gameState.makeHypotheticalMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
-        gameState.toggleTurn();
+        MoveUndo undo = gameState.makeMove(move.fromFile, move.fromRank, move.toFile, move.toRank);
 
         int score = quiescenceSearch(gameState, alpha, beta, true);
 
-        gameState.toggleTurn();
-        gameState.undoHypotheticalMove(
-            move.fromFile, move.fromRank, move.toFile, move.toRank, piece, captured);
+        gameState.unmakeMove(undo);
 
         if (score <= alpha) return alpha;
         if (score < beta) beta = score;

@@ -7,7 +7,7 @@ import java.awt.Point;
  * Stores information needed to undo a move. Used by the make/unmake pattern for efficient AI move
  * simulation.
  */
-class MoveUndo {
+public final class MoveUndo {
 
   final int fromFile, fromRank, toFile, toRank;
   final ChessPiece movedPiece, capturedPiece;
@@ -19,7 +19,7 @@ class MoveUndo {
   final ChessPiece castledRook;
   final int rookFromFile, rookToFile;
 
-  /** Constructor for regular moves. */
+  /** Constructor for regular moves. This needs some thought. */
   MoveUndo(
       int fromFile,
       int fromRank,

@@ -89,6 +89,7 @@ public class GameState {
     if (!legalMoves.contains(new Point(toFile, toRank))) return MoveResult.INVALID;
 
     Point previousEnPassantTarget = context.getEnPassantTargetSquare();
+    ChessPiece captured;
 
     if (piece.getPieceType() == ChessPiece.PieceType.PAWN
         && new Point(toFile, toRank).equals(previousEnPassantTarget)) {
@@ -96,18 +97,17 @@ public class GameState {
       int capturedPawnRank = fromRank;
       int capturedPawnFile = toFile;
 
-      ChessPiece capturedPawn = getPieceAt(capturedPawnFile, capturedPawnRank);
-      if (capturedPawn != null) {
-        board.addCapturedPiece(capturedPawn);
+      captured = getPieceAt(capturedPawnFile, capturedPawnRank);
+      if (captured != null) {
+        board.addCapturedPiece(captured);
         board.removePieceAt(capturedPawnFile, capturedPawnRank);
       }
     } else {
-      ChessPiece captured = getPieceAt(toFile, toRank);
-      moveHistory.push(
-          new com.lacavel.chess.core.moves.Move(
-              fromFile, fromRank, toFile, toRank, piece, captured));
+      captured = getPieceAt(toFile, toRank);
       if (captured != null) board.addCapturedPiece(captured);
     }
+
+    moveHistory.push(new Move(fromFile, fromRank, toFile, toRank, piece, captured));
 
     board.setPieceAt(toFile, toRank, piece);
     board.removePieceAt(fromFile, fromRank);

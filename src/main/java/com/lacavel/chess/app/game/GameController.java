@@ -68,9 +68,7 @@ public class GameController {
     this.rendererComponent.requestFocusInWindow();
     this.rendererComponent.setOnRestart(this::restartGame);
     this.rendererComponent.setOnGameResumed(() -> {
-      if (!checkGameStatus()) {
-        if (isAITurn()) handleNextTurn();
-      }
+      if (!checkGameStatus()) if (isAITurn()) handleNextTurn();
     });
   }
 
@@ -94,8 +92,7 @@ public class GameController {
 
     if (square != null && legalMoves != null && legalMoves.contains(square)) {
       double centerX = square.x + 0.5;
-      double zOffset = 0.5 + 0.25 * Math.cos(rendererComponent.getRotationY());
-      double centerZ = square.y + zOffset;
+      double centerZ = square.y + 0.5;
 
       Vector3 snappedPos = new Vector3(centerX, 0.1, centerZ);
       rendererComponent.setDraggedPiece(draggedPiece, snappedPos);

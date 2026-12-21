@@ -64,15 +64,6 @@ public class ProjectionRenderingHandler {
   }
 
   /**
-   * Sets the rotation.
-   *
-   * @param rotationY the rotation
-   */
-  public void setRotation(double rotationY) {
-    piecesRenderer.setRotation(rotationY);
-  }
-
-  /**
    * Sets the guides visibility.
    *
    * @param visible the visibility

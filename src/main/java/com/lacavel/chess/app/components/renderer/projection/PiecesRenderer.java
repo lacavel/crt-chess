@@ -55,16 +55,8 @@ class PiecesRenderer implements ProjectionRenderer {
 
   private ChessPiece draggedPiece;
   private Vector3 draggedPosition;
-  private double rotationY = 0;
 
-  /**
-   * Sets the rotation of the pieces.
-   *
-   * @param rotationY The rotation around the Y-axis
-   */
-  void setRotation(double rotationY) {
-    this.rotationY = rotationY;
-  }
+  private static final double BASE_RADIUS = 0.25;
 
   /**
    * Sets the piece that is being dragged.
@@ -95,10 +87,7 @@ class PiecesRenderer implements ProjectionRenderer {
       for (int row = 0; row < 8; row++) {
         ChessPiece piece = pieces[col][row];
         if (piece != null && piece != draggedPiece) {
-          double x = piece.getFile() + 0.5;
-          double zOffset = 0.5 + 0.25 * Math.cos(rotationY);
-          double z = piece.getRank() + zOffset;
-          Vector3 pos = new Vector3(x, 0, z);
+          Vector3 pos = new Vector3(piece.getFile() + 0.5, 0, piece.getRank() + 0.5);
 
           Vector3 proj = viewProjection.multiply(pos);
 
@@ -150,41 +139,48 @@ class PiecesRenderer implements ProjectionRenderer {
 
     Vector3 basePos;
     if (customPos != null) basePos = customPos;
-    else {
-      double x = piece.getFile() + 0.5;
-      double zOffset = 0.5 + 0.25 * Math.cos(rotationY);
-      double z = piece.getRank() + zOffset;
-      basePos = new Vector3(x, 0, z);
-    }
-
-    Vector3 projBase = viewProjection.multiply(basePos);
-    int sx = (int) ((projBase.x + 1) * 0.5 * w);
-    int sy = (int) ((1 - (projBase.y + 1) * 0.5) * h);
-
-    double baseScale = h * 1.0;
-    int spriteHeight = (int) (baseScale / Math.abs(projBase.w));
-
-    double aspect = (double) sprite.getWidth() / sprite.getHeight();
-    int spriteWidth = (int) (spriteHeight * aspect);
+    else basePos = new Vector3(piece.getFile() + 0.5, 0, piece.getRank() + 0.5);
 
     if (shadowSprite != null) {
       Vector3 shadowWorldPos = new Vector3(basePos.x, 0, basePos.z);
-      Vector3 projShadow = viewProjection.multiply(shadowWorldPos);
-
-      int shadowSx = (int) ((projShadow.x + 1) * 0.5 * w);
-      int shadowSy = (int) ((1 - (projShadow.y + 1) * 0.5) * h);
-      int shadowHeight = (int) (baseScale / Math.abs(projShadow.w));
-      int shadowWidth = (int) (shadowHeight * aspect);
-
-      g2d.drawImage(
-          shadowSprite,
-          shadowSx - shadowWidth / 2,
-          shadowSy - shadowHeight,
-          shadowWidth,
-          shadowHeight,
-          null);
+      drawAnchored(g2d, shadowSprite, viewProjection, w, h, shadowWorldPos);
     }
 
-    g2d.drawImage(sprite, sx - spriteWidth / 2, sy - spriteHeight, spriteWidth, spriteHeight, null);
+    drawAnchored(g2d, sprite, viewProjection, w, h, basePos);
+  }
+
+  private static void drawAnchored(
+      Graphics2D g2d, BufferedImage image, Matrix4 viewProjection, int w, int h, Vector3 pos) {
+    Vector3 proj = viewProjection.multiply(pos);
+    double sx = (proj.x + 1) * 0.5 * w;
+    double sy = toScreenY(proj, h) + anchorShift(viewProjection, pos, h);
+
+    double spriteHeight = h / Math.abs(proj.w);
+    double spriteWidth = spriteHeight * image.getWidth() / image.getHeight();
+
+    int left = (int) Math.round(sx - spriteWidth / 2);
+    int right = (int) Math.round(sx + spriteWidth / 2);
+    int top = (int) Math.round(sy - spriteHeight);
+    int bottom = (int) Math.round(sy);
+
+    g2d.drawImage(image, left, top, right - left, bottom - top, null);
+  }
+
+  private static double anchorShift(Matrix4 viewProjection, Vector3 pos, int h) {
+    double alongX =
+        screenYAt(viewProjection, pos.x + BASE_RADIUS, pos.y, pos.z, h)
+            - screenYAt(viewProjection, pos.x - BASE_RADIUS, pos.y, pos.z, h);
+    double alongZ =
+        screenYAt(viewProjection, pos.x, pos.y, pos.z + BASE_RADIUS, h)
+            - screenYAt(viewProjection, pos.x, pos.y, pos.z - BASE_RADIUS, h);
+    return Math.hypot(alongX, alongZ) / 2;
+  }
+
+  private static double screenYAt(Matrix4 viewProjection, double x, double y, double z, int h) {
+    return toScreenY(viewProjection.multiply(new Vector3(x, y, z)), h);
+  }
+
+  private static double toScreenY(Vector3 proj, int h) {
+    return (1 - (proj.y + 1) * 0.5) * h;
   }
 }

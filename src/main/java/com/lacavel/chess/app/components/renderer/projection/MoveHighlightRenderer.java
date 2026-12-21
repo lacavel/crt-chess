@@ -4,7 +4,7 @@ import com.lacavel.chess.app.components.renderer.GraphicsUtils;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.Polygon;
+import java.awt.geom.Path2D;
 import java.util.List;
 
 /**
@@ -151,13 +151,14 @@ class MoveHighlightRenderer implements ProjectionRenderer {
 
     g2d.setColor(color);
 
-    Polygon poly = new Polygon();
+    Path2D.Double poly = new Path2D.Double();
     addPoint(poly, viewProjection, new Vector3(x, yLevel, z), screenW, screenH);
     addPoint(poly, viewProjection, new Vector3(x + w, yLevel, z), screenW, screenH);
     addPoint(poly, viewProjection, new Vector3(x + w, yLevel, z + h), screenW, screenH);
     addPoint(poly, viewProjection, new Vector3(x, yLevel, z + h), screenW, screenH);
 
-    g2d.fillPolygon(poly);
+    poly.closePath();
+    g2d.fill(poly);
   }
 
   /**
@@ -169,10 +170,11 @@ class MoveHighlightRenderer implements ProjectionRenderer {
    * @param w The width of the screen
    * @param h The height of the screen
    */
-  private void addPoint(Polygon p, Matrix4 viewProjection, Vector3 v, int w, int h) {
+  private void addPoint(Path2D.Double p, Matrix4 viewProjection, Vector3 v, int w, int h) {
     Vector3 proj = viewProjection.multiply(v);
-    int sx = (int) ((proj.x + 1) * 0.5 * w);
-    int sy = (int) ((1 - (proj.y + 1) * 0.5) * h);
-    p.addPoint(sx, sy);
+    double sx = (proj.x + 1) * 0.5 * w;
+    double sy = (1 - (proj.y + 1) * 0.5) * h;
+    if (p.getCurrentPoint() == null) p.moveTo(sx, sy);
+    else p.lineTo(sx, sy);
   }
 }

@@ -2,7 +2,7 @@ package com.lacavel.chess.app.components.renderer.projection;
 
 import com.lacavel.chess.app.components.renderer.GraphicsUtils;
 import java.awt.Graphics2D;
-import java.awt.Polygon;
+import java.awt.geom.Path2D;
 
 /**
  * Renders the squares of the chessboard.
@@ -38,13 +38,14 @@ class SquaresRenderer implements ProjectionRenderer {
         double x4 = col;
         double z4 = row + 1;
 
-        Polygon poly = new Polygon();
+        Path2D.Double poly = new Path2D.Double();
         addPoint(poly, viewProjection, new Vector3(x1, 0, z1), width, height);
         addPoint(poly, viewProjection, new Vector3(x2, 0, z2), width, height);
         addPoint(poly, viewProjection, new Vector3(x3, 0, z3), width, height);
         addPoint(poly, viewProjection, new Vector3(x4, 0, z4), width, height);
 
-        g2d.fillPolygon(poly);
+        poly.closePath();
+        g2d.fill(poly);
       }
     }
   }
@@ -58,12 +59,11 @@ class SquaresRenderer implements ProjectionRenderer {
    * @param w the width of the window
    * @param h the height of the window
    */
-  private void addPoint(Polygon p, Matrix4 viewProjection, Vector3 v, int w, int h) {
+  private void addPoint(Path2D.Double p, Matrix4 viewProjection, Vector3 v, int w, int h) {
     Vector3 proj = viewProjection.multiply(v);
-
-    int sx = (int) ((proj.x + 1) * 0.5 * w);
-    int sy = (int) ((1 - (proj.y + 1) * 0.5) * h);
-
-    p.addPoint(sx, sy);
+    double sx = (proj.x + 1) * 0.5 * w;
+    double sy = (1 - (proj.y + 1) * 0.5) * h;
+    if (p.getCurrentPoint() == null) p.moveTo(sx, sy);
+    else p.lineTo(sx, sy);
   }
 }

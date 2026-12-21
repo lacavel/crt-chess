@@ -72,7 +72,6 @@ public class GameRendererComponent extends JPanel {
       targetRotation = null;
 
       rotationY = !config.playAsWhite() ? 0 : Math.PI;
-      projectionHandler.setRotation(rotationY);
       updateMatrices();
 
       if (this.onGameStart != null) this.onGameStart.accept(config);
@@ -114,12 +113,10 @@ public class GameRendererComponent extends JPanel {
 
       if (Math.abs(diff) > 0.01) {
         rotationY += diff * 0.1;
-        projectionHandler.setRotation(rotationY);
         matricesUpdated = true;
       }
     } else if (contextHandler.isMenuOpen()) {
       rotationY += autoRotationSpeed;
-      projectionHandler.setRotation(rotationY);
       matricesUpdated = true;
     }
 
@@ -226,7 +223,6 @@ public class GameRendererComponent extends JPanel {
    */
   public void setRotationY(double rotationY) {
     this.rotationY = rotationY;
-    projectionHandler.setRotation(rotationY);
     updateMatrices();
     this.repaint();
   }

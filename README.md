@@ -7,7 +7,7 @@ Java chess application built in the spirit of early computer chess, featuring a 
 Get the latest Windows installer from the [Releases page](https://github.com/lacavel/crt-chess/releases/latest) and run it:
 
 ```bash
-crt-chess-1.1.0-windows-setup.exe
+crt-chess-1.1.1-windows-setup.exe
 ```
 
 The installer is **self-contained**, it bundles a Java runtime, so **you do not need Java installed** to play. It installs per-user (no administrator prompt) and optionally includes third-party chess engines (see [Opponents](#opponents)).
@@ -76,7 +76,7 @@ mvn exec:java -Dexec.mainClass="com.lacavel.chess.Main"
 Or run the generated JAR from the `target` directory:
 
 ```bash
-java -jar target/crt-chess-1.1.0.jar
+java -jar target/crt-chess-1.1.1.jar
 ```
 
 > **Note:** Building from source does not include the bundled UCI engines. To use the Stockfish or Berserk opponents in a source build, place their executables in an `engines/` folder one level above the JAR, i.e. the project root when running the JAR from `target/` (or use the released installer).

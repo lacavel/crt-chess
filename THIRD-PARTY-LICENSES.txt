@@ -2,7 +2,7 @@
 THIRD-PARTY LICENSES
 ================================================================================
 
-This project, Copyright (c) 2026 lacavedeharol, is distributed under the MIT
+This project, Copyright (c) 2026 lacavel, is distributed under the MIT
 License (see the LICENSE file).
 
 It bundles the third-party component listed below. The component remains the

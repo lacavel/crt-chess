@@ -194,9 +194,9 @@ class MainMenuRenderer extends BaseMenuRenderer<MenuAction> {
   MenuAction getActionAt(Point p) {
     if (titleBounds != null && titleBounds.contains(p)) return MenuAction.TITLE;
 
-    for (MenuItem<MenuAction> item : items) {
+    for (MenuItem<MenuAction> item : items)
       if (item.bounds != null && item.bounds.contains(p)) return item.action;
-    }
+
     return MenuAction.NONE;
   }
 

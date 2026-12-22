@@ -409,7 +409,7 @@ public class GameRendererComponent extends JPanel {
   }
 
   private void updateMenuRotationTarget() {
-    if (contextHandler.isMenuOpen() && contextHandler.isConfigureExpanded()) {
+    if (contextHandler.isMenuOpen()) {
       switch (contextHandler.getSidePreference()) {
         case WHITE -> targetRotation = Math.PI;
         case BLACK -> targetRotation = 0.0;
